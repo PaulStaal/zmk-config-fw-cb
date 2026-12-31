@@ -1,6 +1,9 @@
 /*
- * Copyright (c) 2026 Shaedil
- * SPDX-License-Identifier: MIT
+ * infin_IT NES Remote — Dual-Orientation Keymap (TV Remote 0° + NES/SNES Gamepad 90° CCW)
+ * Drop-in replacement for config/framework_cb_matrix.keymap
+ * in https://github.com/Shaedil/zmk-config-fw-cb
+ *
+ * Editable live over Bluetooth via ZMK Studio (https://zmk.studio)
  */
 
 #define ZMK_BEHAVIORS_KEEP_ALL
@@ -10,47 +13,85 @@
 #include <dt-bindings/zmk/keys.h>
 
 / {
+    combos {
+        compatible = "zmk,combos";
+
+        /* Press SEL + ST together (R3C0 + R2C0 = key positions 4 and 6) to exit Gamepad Mode -> TV Remote Mode */
+        combo_exit_gamepad {
+            timeout-ms = <60>;
+            key-positions = <4 6>;
+            layers = <1>;
+            bindings = <&to 0>;
+        };
+    };
+
+    behaviors {
+        /* Tap = switch to Gamepad Mode (Layer 1), Hold = Bluetooth / System Layer (Layer 2) */
+        mode_bt: mode_bt {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <250>;
+            bindings = <&mo>, <&to>;
+        };
+    };
+
     keymap {
         compatible = "zmk,keymap";
 
-        default_layer {
-            display-name = "Base";
+        /* Layer 0: Vertical TV / Media Remote (0°)
+         *                [ UP ]
+         *       [ LEFT ]        [ RIGHT ]
+         *               [ DOWN ]
+         *          [ BACK ]    [ OK/RET ]    (R3 C0, R3 C1)
+         *          [ HOME ]    [ PLAY   ]    (R2 C0, R2 C1)
+         *          [ VOL- ]    [ VOL+   ]    (R1 C0, R1 C1)
+         *          [ MUTE ]    [ MODE*  ]    (R0 C0, R0 C1)  *tap=Gamepad, hold=BT
+         */
+        tv_layer {
+            display-name = "TV Remote";
             bindings = <
-                &kp ESC   &kp N1    &kp N2    &kp N3    &kp N4    &kp N5    &kp N6    &kp N7    &kp N8    &kp N9    &kp N0    &kp MINUS &kp EQUAL &kp BSPC  &none     &none     &none     &none
-                &kp TAB   &kp Q     &kp W     &kp E     &kp R     &kp T     &kp Y     &kp U     &kp I     &kp O     &kp P     &kp LBKT  &kp RBKT  &kp BSLH  &none     &none     &none     &none
-                &kp CAPS  &kp A     &kp S     &kp D     &kp F     &kp G     &kp H     &kp J     &kp K     &kp L     &kp SEMI  &kp SQT   &kp RET   &none     &none     &none     &none     &none
-                &kp LSHFT &kp Z     &kp X     &kp C     &kp V     &kp B     &kp N     &kp M     &kp COMMA &kp DOT   &kp FSLH  &kp RSHFT &none     &none     &none     &none     &none     &none
-                &kp LCTRL &kp LGUI  &kp LALT  &kp SPACE &kp RALT  &kp RGUI  &mo 1     &kp RCTRL &none     &none     &none     &none     &none     &none     &none     &none     &none     &none
-                &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none
-                &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none
-                &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none     &none
+                                   &kp UP
+                &kp LEFT                              &kp RIGHT
+                                   &kp DOWN
+                    &kp ESC                   &kp RET
+                    &kp HOME                  &kp C_PP
+                    &kp C_VOL_DN              &kp C_VOL_UP
+                    &kp C_MUTE                &mode_bt 2 1
             >;
         };
 
-        fn_layer {
-            display-name = "Fn";
+        /* Layer 1: Horizontal NES / SNES Gamepad (Rotated 90° CCW — D-pad auto-rotated!)
+         *   D-pad (physical Up->Left, Left->Down, Right->Up, Down->Right)
+         *   Right hand (2x4):  [ L=Q  R=W  Y=A  X=S ]
+         *                      [ SEL  ST   B=Z  A=X ]
+         *   Exit back to TV Remote: press SEL + ST together!
+         */
+        gamepad_layer {
+            display-name = "NES Gamepad";
             bindings = <
-                &kp GRAVE      &kp F1         &kp F2         &kp F3         &kp F4         &kp F5         &kp F6         &kp F7         &kp F8         &kp F9         &kp F10        &kp F11        &kp F12        &kp DEL        &trans         &trans         &trans         &trans
-                &trans         &bt BT_SEL 0   &bt BT_SEL 1   &bt BT_SEL 2   &bt BT_SEL 3   &bt BT_CLR     &trans         &trans         &kp UP         &trans         &trans         &trans         &trans         &sys_reset     &trans         &trans         &trans         &trans
-                &trans         &trans         &trans         &trans         &trans         &trans         &trans         &kp LEFT       &kp DOWN       &kp RIGHT      &trans         &trans         &studio_unlock &trans         &trans         &trans         &trans         &trans
-                &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans
-                &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans
-                &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans
-                &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans
-                &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans
+                                   &kp LEFT
+                &kp DOWN                              &kp UP
+                                   &kp RIGHT
+                    &kp RSHFT                 &kp Q
+                    &kp RET                   &kp W
+                    &kp Z                     &kp A
+                    &kp X                     &kp S
             >;
         };
 
-        extra1 {
-            status = "reserved";
-        };
-
-        extra2 {
-            status = "reserved";
-        };
-
-        extra3 {
-            status = "reserved";
+        /* Layer 2: Bluetooth & System (Hold bottom-right key in TV Remote Mode) */
+        bt_layer {
+            display-name = "BT / System";
+            bindings = <
+                                   &bt BT_SEL 0
+                &bt BT_SEL 3                          &bt BT_SEL 1
+                                   &bt BT_SEL 2
+                    &bt BT_CLR                &studio_unlock
+                    &trans                    &trans
+                    &trans                    &trans
+                    &bootloader               &trans
+            >;
         };
     };
 };
